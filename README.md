@@ -1,11 +1,11 @@
-### 07-12
+### 08-01
 
-# Using a mcp few-shot prompt with a chat request transformer.
+# Superagent using worker agents
 
-This is an example of how to use a mcp few-shot prompt with a chat request transformer.
+This is an example of a superagent that uses worker agents to perform tasks. The superagent coordinates the work of
+multiple worker agents to achieve a common goal.
 
 # Prerequisites
 
 - Ollama installed and running
 - qwen2.5 model pulled locally
-- the mcp-server project built and running
