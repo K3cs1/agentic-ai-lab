@@ -16,7 +16,6 @@ public class CampaignNameNode {
     }
 
     public Map<String, Object> execute(CampaignState state) {
-
         String productName = state.productName()
                 .orElseThrow(() ->
                         new IllegalArgumentException("Product name is missing"));

@@ -1,8 +1,8 @@
-### 08-02
+### 08-03
 
-# Hello langgraph4j.
+# Langraph4j Campaign Graph Example
 
-A hello world example of a campaign graph using langgraph4j.The campaign graph is a simple example of a campaign that
+A sequential campaign graph using langgraph4j.The campaign graph is a simple example of a campaign that
 generates a campaign name based on a given product description. It can be visualized using the mermaid diagram below.
 
 [Campaign graph](target/campaign-graph.html)

@@ -31,16 +31,12 @@ public interface PublisherAgent {
             Marketing Email:
             {{email}}
             
-            Artwork URL:
-            {{artworkUrl}}
-            
             Return a summary of the publication results.
             """)
     boolean publishCampaign(
             @V("productName") String productName,
             @V("campaignName") String campaignName,
             @V("socialPost") String socialPost,
-            @V("email") String email,
-            @V("artworkUrl") String artworkUrl
+            @V("email") String email
     );
 }

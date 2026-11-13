@@ -79,9 +79,8 @@ class LlmConfig {
 
     @Bean
     PublisherAgent publisherAgent() {
-        return (productName, campaignName, socialPost, email, artworkUrl) -> {
+        return (productName, campaignName, socialPost, email) -> {
             System.out.println("\nPublishing campaign for: " + productName + ", campaign: " + campaignName);
-            System.out.println("Artwork URL: " + artworkUrl);
             System.out.println("Social Post: " + socialPost);
             System.out.println("Email: " + email);
             return true;
