@@ -1,11 +1,10 @@
-### 08-01
+### 08-02
 
-# Superagent using worker agents
+# Hello langgraph4j.
 
-This is an example of a superagent that uses worker agents to perform tasks. The superagent coordinates the work of
-multiple worker agents to achieve a common goal.
+A hello world example of a campaign graph using langgraph4j.The campaign graph is a simple example of a campaign that
+generates a campaign name based on a given product description. It can be visualized using the mermaid diagram below.
 
-# Prerequisites
+[Campaign graph](target/campaign-graph.html)
 
-- Ollama installed and running
-- qwen2.5 model pulled locally
+For sake of simplicity and speed, the worker agents are mocked and return predefined responses.

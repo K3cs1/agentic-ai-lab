@@ -1,10 +1,8 @@
 package com.nitan.agenticai.config;
 
 import com.nitan.agenticai.agent.*;
-import com.nitan.agenticai.tools.CampaignTools;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
-import dev.langchain4j.service.AiServices;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -80,7 +78,7 @@ class LlmConfig {
     }
 
     @Bean
-    PublisherAgent publisherAssistant() {
+    PublisherAgent publisherAgent() {
         return (productName, campaignName, socialPost, email, artworkUrl) -> {
             System.out.println("\nPublishing campaign for: " + productName + ", campaign: " + campaignName);
             System.out.println("Artwork URL: " + artworkUrl);
@@ -88,35 +86,5 @@ class LlmConfig {
             System.out.println("Email: " + email);
             return true;
         };
-    }
-
-    @Bean
-    CampaignTools campaignTools(
-            CampaignNameAgent campaignNameAgent,
-            AudienceAgent audienceAgent,
-            CtaAgent ctaAgent,
-            SocialPostAgent socialPostAgent,
-            EmailAgent emailAgent,
-            ArtworkPromptAgent artworkPromptAgent,
-            ArtworkAgent artworkAgent,
-            PublisherAgent publisherAgent) {
-        return new CampaignTools(
-                campaignNameAgent,
-                audienceAgent,
-                artworkPromptAgent,
-                artworkAgent,
-                ctaAgent,
-                socialPostAgent,
-                emailAgent,
-                publisherAgent
-        );
-    }
-
-    @Bean
-    SuperAgent superAgent(ChatModel chatModel, CampaignTools campaignTools) {
-        return AiServices.builder(SuperAgent.class)
-                .chatModel(chatModel)
-                .tools(campaignTools)
-                .build();
     }
 }
