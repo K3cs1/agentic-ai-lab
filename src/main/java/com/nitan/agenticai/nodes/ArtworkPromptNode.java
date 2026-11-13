@@ -17,12 +17,12 @@ public class ArtworkPromptNode {
     }
 
     public Map<String, Object> execute(CampaignState state) {
+        System.out.println("Executing ArtworkPromptNode ...");
         String prompt = agent.generate(
                 state.productName().orElseThrow(),
                 state.campaignName().orElseThrow(),
                 state.audience().orElseThrow()
         );
-
         return Map.of(CampaignState.ARTWORK_PROMPT, prompt);
     }
 }

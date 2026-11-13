@@ -9,9 +9,24 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Random;
 
 @Slf4j
 public class Util {
+
+    private static final Random RANDOM = new Random();
+
+    public static void executeWithLatency(String nodeName) {
+        int latencyMillis = RANDOM.nextInt(1000, 3000);
+
+        try {
+            Thread.sleep(latencyMillis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Execution was interrupted", e);
+        }
+        System.out.println(nodeName + " executed.");
+    }
 
     public static void writeMermaidHtml(CompiledGraph<CampaignState> graph) throws IOException {
 

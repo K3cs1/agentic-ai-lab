@@ -1,9 +1,9 @@
-### 08-04
+### 08-05
 
 # Langraph4j Campaign Graph Example with parallel branches
 
-A langgraph4j campaign graph with parallel branches.The campaign graph is a simple example of a campaign that
-generates a campaign name based on a given product description. It can be visualized using the mermaid diagram below.
+A langgraph4j campaign graph with parallel branches.Demonstrates that by default the campaign graph will not execute the
+branches concurrently.
 
 [Campaign graph](target/campaign-graph.html)
 

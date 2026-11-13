@@ -18,10 +18,12 @@ public class ArtworkNode {
 
     public Map<String, Object> execute(CampaignState state) {
 
+        System.out.println("Executing ArtworkNode ...");
+
         String prompt = state.artworkPrompt().orElseThrow();
 
         String artworkUrl = agent.generate(prompt);
-
+        
         return Map.of(CampaignState.ARTWORK_URL, artworkUrl);
     }
 }
