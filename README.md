@@ -1,8 +1,9 @@
-### 08-07
+### 08-08
 
-# Langraph4j Campaign Graph Example with conditional branching
+# LangGraph4j Campaign Graph Example with an in memory checkpoint saver
 
-A example of a langgraph4j campaign graph with conditional branching.
+A example of a langgraph4j campaign graph using an in memory checkpoint saver. The graph is executed and the state is
+saved in memory.
 
 [Campaign graph](target/campaign-graph.html)
 

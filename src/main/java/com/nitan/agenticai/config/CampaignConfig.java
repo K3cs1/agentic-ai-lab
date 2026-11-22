@@ -2,10 +2,9 @@ package com.nitan.agenticai.config;
 
 import com.nitan.agenticai.nodes.*;
 import com.nitan.agenticai.state.CampaignState;
+import org.bsc.langgraph4j.CompileConfig;
 import org.bsc.langgraph4j.CompiledGraph;
 import org.bsc.langgraph4j.StateGraph;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import java.util.Map;
 
@@ -14,10 +13,9 @@ import static org.bsc.langgraph4j.StateGraph.START;
 import static org.bsc.langgraph4j.action.AsyncEdgeAction.edge_async;
 import static org.bsc.langgraph4j.action.AsyncNodeAction.node_async;
 
-@Configuration
+
 public class CampaignConfig {
 
-    @Bean
     public CompiledGraph<CampaignState> campaignGraph(
             CampaignNameNode campaignNameNode,
             AudienceNode audienceNode,
@@ -26,7 +24,8 @@ public class CampaignConfig {
             CtaNode ctaNode,
             SocialPostNode socialPostNode,
             EmailNode emailNode,
-            PublisherNode publisherNode
+            PublisherNode publisherNode,
+            CompileConfig campaignCompileConfig
     ) throws Exception {
 
         return new StateGraph<>(CampaignState::new)
@@ -74,6 +73,6 @@ public class CampaignConfig {
                 // Continue after the join
                 .addEdge("joinPoint", "publish")
                 .addEdge("publish", END)
-                .compile();
+                .compile(campaignCompileConfig);
     }
 }
