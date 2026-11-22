@@ -1,9 +1,8 @@
-### 08-08
+### 08-09
 
 # LangGraph4j Campaign Graph Example with an in memory checkpoint saver
 
-A example of a langgraph4j campaign graph using an in memory checkpoint saver. The graph is executed and the state is
-saved in memory.
+An example of time traveling using an in memory checkpoint saver.
 
 [Campaign graph](target/campaign-graph.html)
 

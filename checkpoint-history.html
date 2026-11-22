@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LangGraph4j checkpoint history</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, -apple-system, sans-serif;
+            color: #17233b;
+            background: #f3f6fb;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 24px 64px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        .lead {
+            max-width: 80ch;
+            color: #526179;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #dfe6f0;
+            border-radius: 14px;
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: 0 4px 20px #1f335b0a;
+        }
+
+        .diagram {
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .mermaid {
+            min-width: 800px;
+        }
+
+        .note {
+            border-left: 4px solid #f0ad42;
+            padding: 4px 16px;
+            background: #fff9eb;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            color: #526179;
+            font-size: .9rem;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #e6ebf2;
+            vertical-align: top;
+        }
+
+        th {
+            color: #526179;
+            font-size: .85rem;
+        }
+
+        code {
+            background: #eef2f8;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .scroll {
+            overflow-x: auto;
+        }
+
+        .small {
+            color: #526179;
+            font-size: .9rem;
+        }
+
+        #render-error {
+            color: #9a3412;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Checkpoint history: a run and a replay</h1>
+    <p class="lead">SuperWidget's campaign was first generated for tech-savvy professionals. The state was then edited
+        before the audience step and execution resumed for startup founders.</p>
+
+    <section class="panel">
+        <h2>Checkpoint timeline</h2>
+        <p class="small">Read top to bottom. IDs are shortened to their first eight characters.
+            <strong>Node</strong> is the checkpoint's <code>nextNodeId</code>: the node scheduled next, not necessarily
+            the node that just ran.</p>
+        <div class="legend">
+            <span><i class="dot" style="background:#8aa2c8"></i>Shared starting checkpoint</span>
+            <span><i class="dot" style="background:#5b8def"></i>First run</span>
+            <span><i class="dot" style="background:#a178df"></i>State edit and replay</span>
+        </div>
+        <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+    S["c5303f71<br/>Node: campaignName<br/>Product: SuperWidget; artwork: false"]
+    A["210022b8<br/>Node: audience<br/>Only matching snapshot in first history"]
+    B["1c95f3bf<br/>Node: forkPoint<br/>Audience: tech-savvy professionals"]
+    C["d8d93532<br/>Node: __PARALLEL__(forkPoint)"]
+    D["0791b077<br/>Node: joinPoint<br/>CTA, social post and email present"]
+    E["35637737<br/>Node: publish"]
+    F["e01cbc91<br/>Node: __END__<br/>publishResult: true"]
+    U["4dd9f2c8<br/>Node: forkPoint<br/>Edited audience: Startup founders"]
+    V["58354c27<br/>Node: __PARALLEL__(forkPoint)"]
+    W["bae222ba<br/>Node: joinPoint<br/>CTA, social post and email present"]
+    X["ab0f33ea<br/>Node: publish"]
+    Y["bef080b9<br/>Node: __END__<br/>publishResult: true"]
+    S --> A --> B --> C --> D --> E --> F
+    A -. "updateState: set audience<br/>as if audience ran" .-> U
+    U --> V --> W --> X --> Y
+    classDef shared fill:#edf2fa,stroke:#8aa2c8,color:#17233b;
+    classDef original fill:#edf4ff,stroke:#5b8def,color:#17233b;
+    classDef replay fill:#f5efff,stroke:#a178df,color:#17233b;
+    class S shared;
+    class A,B,C,D,E,F original;
+    class U,V,W,X,Y replay;
+      </pre>
+        </div>
+        <p class="note"><strong>Only one snapshot in the first history has <code>Node: audience</code>:</strong>
+            <code>210022b8</code>, which the test selects. The second history contains no snapshot with
+            <code>Node: audience</code>; it has the edited <code>4dd9f2c8</code>, whose node is
+            <code>forkPoint</code>, instead. This diagram combines both exports to show the relationship.</p>
+        <p class="small"><strong>History is not a simple append-only timeline.</strong> The second export retains the
+            first run's later checkpoints, but replaces <code>210022b8</code> with the edited <code>4dd9f2c8</code>. The
+            edited checkpoint retains the earlier timestamp; that timestamp does not establish when the edit occurred.
+            The dashed edge represents the edit shown in the test code, not a recorded parent ID.</p>
+    </section>
+</main>
+<script type="module">
+    try {
+        const {default: mermaid} = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: "base",
+            securityLevel: "strict",
+            themeVariables: {fontFamily: "system-ui, sans-serif"}
+        });
+        await mermaid.run({querySelector: ".mermaid"});
+    } catch (error) {
+        document.getElementById("render-error").hidden = false;
+        console.error("Could not render Mermaid diagrams:", error);
+    }
+</script>
+</body>
+</html>

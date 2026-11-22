@@ -14,7 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,33 +91,55 @@ class AgenticTest {
                 runnableConfig
         );
 
-        assertThat(result).isPresent();
 
-        CampaignState finalState = result.orElseThrow();
+        Collection<StateSnapshot<CampaignState>> history = graph.getStateHistory(runnableConfig);
+        System.out.println("History snapshots: " + history.size());
 
-        System.out.println("Thread ID: " + runnableConfig.threadId());
+        StateSnapshot<CampaignState> checkpoint = history.stream()
+                .filter(snapshot -> "audience".equals(snapshot.nextNodeId()))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "Checkpoint before AudienceNode not found"
+                        )
+                );
 
-        List<StateSnapshot<CampaignState>> history = new ArrayList<>(graph.getStateHistory(runnableConfig));
-        Collections.reverse(history);
+        //Fork: change audience as if AudienceNode produced it
+        RunnableConfig forkConfig = graph.updateState(
+                checkpoint.config(runnableConfig),
+                Map.of(
+                        CampaignState.AUDIENCE,
+                        "Startup founders"
+                ),
+                "audience"
+        );
 
-        System.out.println("Graph history size: " + history.size());
+        //Resume from the fork
+        Optional<CampaignState> forkedResult = graph.invoke(
+                GraphInput.resume(),
+                forkConfig
+        );
 
-        System.out.println("\n========== CHECKPOINT HISTORY ==========");
+        CampaignState finalState = forkedResult.orElseThrow();
 
-        int checkpointNumber = 1;
+        //Verify updated state
+        assertThat(finalState.audience()).contains("Startup founders");
 
-        for (var snapshot : history) {
-            System.out.println("\n--- Checkpoint " + checkpointNumber++ + " ---");
+        System.out.println("\nForked final state:");
+        System.out.println(finalState.data());
 
-            var state = snapshot.state();
+        //Inspect history again
+        history = graph.getStateHistory(runnableConfig);
 
-            state.data().forEach((key, value) ->
-                    System.out.println(key + " = " + value)
-            );
-        }
+        System.out.println("\n========== UPDATED HISTORY ==========");
+        System.out.println("History snapshots: " + history.size());
 
-        System.out.println("\n========================================");
-        System.out.println("Final state: " + finalState.data());
+        history.forEach(snapshot ->
+                System.out.println(snapshot)
+        );
+
+        System.out.println("\n========== END OF UPDATED HISTORY ==========");
+
 
     }
 }
