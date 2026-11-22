@@ -66,7 +66,8 @@ class AgenticTest {
 
         Optional<CampaignState> result = graph.invoke(
                 GraphInput.args(Map.of(
-                        CampaignState.PRODUCT_NAME, productName
+                        CampaignState.PRODUCT_NAME, productName,
+                        CampaignState.GENERATE_ARTWORK, false
                 )),
                 RunnableConfig.builder()
                         .addParallelNodeExecutor(

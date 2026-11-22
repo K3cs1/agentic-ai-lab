@@ -1,8 +1,8 @@
-### 08-06
+### 08-07
 
-# Langraph4j Campaign Graph Example with parallel branches
+# Langraph4j Campaign Graph Example with conditional branching
 
-A langgraph4j campaign graph with parallel branches executed concurrently.
+A example of a langgraph4j campaign graph with conditional branching.
 
 [Campaign graph](target/campaign-graph.html)
 
