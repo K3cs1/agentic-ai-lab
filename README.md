@@ -1,9 +1,8 @@
-### 08-05
+### 08-06
 
 # Langraph4j Campaign Graph Example with parallel branches
 
-A langgraph4j campaign graph with parallel branches.Demonstrates that by default the campaign graph will not execute the
-branches concurrently.
+A langgraph4j campaign graph with parallel branches executed concurrently.
 
 [Campaign graph](target/campaign-graph.html)
 

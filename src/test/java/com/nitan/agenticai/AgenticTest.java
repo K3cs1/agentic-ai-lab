@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -67,7 +68,12 @@ class AgenticTest {
                 GraphInput.args(Map.of(
                         CampaignState.PRODUCT_NAME, productName
                 )),
-                RunnableConfig.empty()
+                RunnableConfig.builder()
+                        .addParallelNodeExecutor(
+                                "artwork",
+                                Executors.newFixedThreadPool(3)
+                        )
+                        .build()
         );
 
         assertThat(result).isPresent();
