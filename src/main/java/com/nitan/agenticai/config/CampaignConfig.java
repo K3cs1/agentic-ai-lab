@@ -24,6 +24,7 @@ public class CampaignConfig {
             CtaNode ctaNode,
             SocialPostNode socialPostNode,
             EmailNode emailNode,
+            HumanReviewNode humanReviewNode,
             PublisherNode publisherNode,
             CompileConfig campaignCompileConfig
     ) throws Exception {
@@ -38,6 +39,7 @@ public class CampaignConfig {
                 .addNode("cta", node_async(ctaNode::execute))
                 .addNode("socialPost", node_async(socialPostNode::execute))
                 .addNode("email", node_async(emailNode::execute))
+                .addNode("humanReview", node_async(humanReviewNode::execute))
                 .addNode("publish", node_async(publisherNode::execute))
                 .addNode("forkPoint", node_async(state -> Map.of()))
                 .addNode("joinPoint", node_async(state -> Map.of())) // Define the join point
@@ -71,7 +73,25 @@ public class CampaignConfig {
                 .addEdge("email", "joinPoint")
 
                 // Continue after the join
-                .addEdge("joinPoint", "publish")
+                .addEdge("joinPoint", "humanReview")
+
+                .addConditionalEdges(
+                        "humanReview",
+                        edge_async(state -> {
+                            String decision = state.reviewDecision().orElseThrow();
+
+                            if (CampaignState.APPROVE.equals(decision)) {
+                                return "approve";
+                            }
+
+                            return "reject";
+                        }),
+                        Map.of(
+                                "reject", END,
+                                "approve", "publish"
+                        )
+                )
+
                 .addEdge("publish", END)
                 .compile(campaignCompileConfig);
     }

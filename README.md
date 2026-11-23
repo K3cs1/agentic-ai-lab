@@ -1,8 +1,8 @@
-### 08-11
+### 08-12
 
-# LangGraph4j Campaign Graph Example with isolated time travelling
+# LangGraph4j Campaign Graph Example with human in the loop
 
-An example of isolated time traveling using a persistent memory checkpoint saver.
+An example of human review.
 
 [Campaign graph](target/campaign-graph.html)
 

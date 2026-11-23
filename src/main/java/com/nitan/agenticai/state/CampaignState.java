@@ -17,7 +17,12 @@ public class CampaignState extends AgentState {
     public static final String EMAIL = "email";
     public static final String ARTWORK_PROMPT = "artworkPrompt";
     public static final String ARTWORK_URL = "artworkUrl";
+    public static final String REVIEW_DECISION = "reviewDecision";
     public static final String PUBLISH_RESULT = "publishResult";
+
+    public static final String APPROVE = "APPROVE";
+    public static final String REJECT = "REJECT";
+
 
     public CampaignState(Map<String, Object> initData) {
         super(initData);
@@ -57,6 +62,10 @@ public class CampaignState extends AgentState {
 
     public Optional<String> artworkUrl() {
         return value(ARTWORK_URL);
+    }
+
+    public Optional<String> reviewDecision() {
+        return value(REVIEW_DECISION);
     }
 
     public Optional<Boolean> publishResult() {
