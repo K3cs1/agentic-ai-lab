@@ -65,7 +65,7 @@ public class CampaignConfig {
                 .addEdge("forkPoint", "socialPost")
                 .addEdge("forkPoint", "email")
 
-                // Fan-in: ArtworkPromptNode is the join point
+                // Fan-in
                 .addEdge("cta", "joinPoint")
                 .addEdge("socialPost", "joinPoint")
                 .addEdge("email", "joinPoint")

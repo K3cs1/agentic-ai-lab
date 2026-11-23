@@ -3,17 +3,19 @@ package com.nitan.agenticai;
 import com.nitan.agenticai.config.CampaignConfig;
 import com.nitan.agenticai.nodes.*;
 import com.nitan.agenticai.state.CampaignState;
+import com.nitan.agenticai.util.CampaignStateSerializer;
 import com.nitan.agenticai.util.Util;
 import org.bsc.langgraph4j.CompileConfig;
 import org.bsc.langgraph4j.CompiledGraph;
 import org.bsc.langgraph4j.GraphInput;
 import org.bsc.langgraph4j.RunnableConfig;
-import org.bsc.langgraph4j.checkpoint.MemorySaver;
+import org.bsc.langgraph4j.checkpoint.PostgresSaverV2;
 import org.bsc.langgraph4j.state.StateSnapshot;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import javax.sql.DataSource;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -48,17 +50,26 @@ class AgenticTest {
     @Autowired
     private PublisherNode publisherNode;
 
+    @Autowired
+    private DataSource dataSource;
+
     @Test
     void test() throws Exception {
 
         String productName = "SuperWidget";
 
 
-        MemorySaver memorySaver = new MemorySaver();
+        PostgresSaverV2 memorySaver = PostgresSaverV2.builder()
+                .datasource(dataSource)
+                .stateSerializer(
+                        new CampaignStateSerializer()
+                )
+                .createTables(true)
+                .build();
 
         CompileConfig compileConfig = CompileConfig.builder()
                 .checkpointSaver(memorySaver)
-                .releaseThread(false) // Keep the thread alive for the duration of the graph execution
+                .releaseThread(false)
                 .build();
 
         CompiledGraph<CampaignState> graph = new CampaignConfig().campaignGraph(
