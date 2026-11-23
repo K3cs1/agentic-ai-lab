@@ -4,26 +4,28 @@ import com.nitan.agenticai.config.CampaignConfig;
 import com.nitan.agenticai.nodes.*;
 import com.nitan.agenticai.state.CampaignState;
 import com.nitan.agenticai.util.CampaignStateSerializer;
-import com.nitan.agenticai.util.Util;
 import org.bsc.langgraph4j.CompileConfig;
 import org.bsc.langgraph4j.CompiledGraph;
 import org.bsc.langgraph4j.GraphInput;
 import org.bsc.langgraph4j.RunnableConfig;
+import org.bsc.langgraph4j.checkpoint.Checkpoint;
+import org.bsc.langgraph4j.checkpoint.MemorySaver;
 import org.bsc.langgraph4j.checkpoint.PostgresSaverV2;
-import org.bsc.langgraph4j.state.StateSnapshot;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.sql.DataSource;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
 
+import static com.nitan.agenticai.util.Util.writeMermaidHtml;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AgenticTest {
 
     @Autowired
@@ -53,13 +55,15 @@ class AgenticTest {
     @Autowired
     private DataSource dataSource;
 
-    @Test
-    void test() throws Exception {
+    private static PostgresSaverV2 postgresSaver;
 
-        String productName = "SuperWidget";
+    private static RunnableConfig postgresRunnableConfig;
 
+    private static UUID threadId = UUID.fromString("7239deef-7b00-4f5f-8b5d-950048e690c6");
 
-        PostgresSaverV2 memorySaver = PostgresSaverV2.builder()
+    @BeforeAll
+    static void setUp(@Autowired DataSource dataSource) throws Exception {
+        postgresSaver = PostgresSaverV2.builder()
                 .datasource(dataSource)
                 .stateSerializer(
                         new CampaignStateSerializer()
@@ -67,10 +71,29 @@ class AgenticTest {
                 .createTables(true)
                 .build();
 
+        postgresRunnableConfig = RunnableConfig.builder()
+                .threadId(threadId.toString())
+                .addParallelNodeExecutor(
+                        "artwork",
+                        Executors.newFixedThreadPool(3)
+                )
+                .build();
+    }
+
+    @Test
+    @Order(1)
+    void shouldGenerateCampaignAndStoreCheckpointsInPostgres() throws Exception {
+        String productName = "SuperWidget";
+
         CompileConfig compileConfig = CompileConfig.builder()
-                .checkpointSaver(memorySaver)
+                .checkpointSaver(postgresSaver)
                 .releaseThread(false)
                 .build();
+
+        Map<String, Object> initialState = Map.of(
+                CampaignState.PRODUCT_NAME, productName,
+                CampaignState.GENERATE_ARTWORK, true
+        );
 
         CompiledGraph<CampaignState> graph = new CampaignConfig().campaignGraph(
                 campaignNameNode,
@@ -84,73 +107,131 @@ class AgenticTest {
                 compileConfig
         );
 
-        RunnableConfig runnableConfig = RunnableConfig.builder()
-                .addParallelNodeExecutor(
-                        "artwork",
-                        Executors.newFixedThreadPool(3)
-                )
-                .build();
-
-        // Generate mermaid diagram and write it to an HTML file for visualization
-        Util.writeMermaidHtml(graph);
+        // Generate HTML file
+        writeMermaidHtml(graph);
 
         Optional<CampaignState> result = graph.invoke(
-                GraphInput.args(Map.of(
-                        CampaignState.PRODUCT_NAME, productName,
-                        CampaignState.GENERATE_ARTWORK, false
-                )),
-                runnableConfig
+                GraphInput.args(initialState),
+                postgresRunnableConfig
         );
 
+        System.out.println("Thread ID: " + threadId);
+        System.out.println("Graph result present: " + result.isPresent());
 
-        Collection<StateSnapshot<CampaignState>> history = graph.getStateHistory(runnableConfig);
-        System.out.println("History snapshots: " + history.size());
+        Collection<Checkpoint> checkpoints =
+                postgresSaver.list(postgresRunnableConfig);
 
-        StateSnapshot<CampaignState> checkpoint = history.stream()
-                .filter(snapshot -> "audience".equals(snapshot.nextNodeId()))
-                .findFirst()
-                .orElseThrow(() ->
-                        new IllegalStateException(
-                                "Checkpoint before AudienceNode not found"
-                        )
-                );
+        System.out.println("PostgreSQL checkpoints: " + checkpoints.size());
 
-        //Fork: change audience as if AudienceNode produced it
+        checkpoints.forEach(System.out::println);
+
+        assertThat(checkpoints).isNotEmpty();
+    }
+
+    @Test
+    @Order(2)
+    void shouldCopyPostgresCheckpointsToMemorySaverAndResume() throws Exception {
+
+        // 1. Create a fresh MemorySaver
+        MemorySaver memorySaver = new MemorySaver();
+
+        // 2. Create a graph using MemorySaver
+        CompileConfig memoryCompileConfig =
+                CompileConfig.builder()
+                        .checkpointSaver(memorySaver)
+                        .releaseThread(false)
+                        .build();
+
+        CompiledGraph<CampaignState> graph = new CampaignConfig().campaignGraph(
+                campaignNameNode,
+                audienceNode,
+                artworkPromptNode,
+                artworkNode,
+                ctaNode,
+                socialPostNode,
+                emailNode,
+                publisherNode,
+                memoryCompileConfig
+        );
+
+        // 3. Configurations for both savers
+        RunnableConfig memoryConfig = RunnableConfig.builder()
+                .threadId(threadId.toString())
+                .build();
+
+        // 4. Copy PostgreSQL checkpoints into MemorySaver
+        copyCheckpointsToMemory(
+                postgresRunnableConfig,
+                memoryConfig,
+                postgresSaver,
+                memorySaver,
+                "audience"
+        );
+
+        // 5. Compare histories
+        var postgresHistory =
+                postgresSaver.list(postgresRunnableConfig);
+
+        var memoryHistory =
+                graph.getStateHistory(memoryConfig);
+
+        assertEquals(3, memoryHistory.size());
+
+        System.out.println("=====================================");
+
+        memoryHistory.forEach(snapshot -> {
+            System.out.println("Node: " + snapshot.node());
+            System.out.println("State: " + snapshot.state().data());
+        });
+
+        System.out.println("=====================================");
+
+        // 4. Update the audience and resume from the copied checkpoint.
         RunnableConfig forkConfig = graph.updateState(
-                checkpoint.config(runnableConfig),
+                memoryConfig,
                 Map.of(
                         CampaignState.AUDIENCE,
-                        "Startup founders"
+                        "Startup founders interested in AI"
                 ),
                 "audience"
         );
 
-        //Resume from the fork
-        Optional<CampaignState> forkedResult = graph.invoke(
+        Optional<CampaignState> result = graph.invoke(
                 GraphInput.resume(),
-                forkConfig
+                memoryConfig
         );
 
-        CampaignState finalState = forkedResult.orElseThrow();
+        memoryHistory = graph.getStateHistory(memoryConfig);
 
-        //Verify updated state
-        assertThat(finalState.audience()).contains("Startup founders");
+        assertThat(memoryHistory).hasSize(10);
 
-        System.out.println("\nForked final state:");
-        System.out.println(finalState.data());
+    }
 
-        //Inspect history again
-        history = graph.getStateHistory(runnableConfig);
+    private void copyCheckpointsToMemory(
+            RunnableConfig postgresConfig,
+            RunnableConfig memoryConfig,
+            PostgresSaverV2 postgresSaver,
+            MemorySaver memorySaver,
+            String targetNode) throws Exception {
 
-        System.out.println("\n========== UPDATED HISTORY ==========");
-        System.out.println("History snapshots: " + history.size());
+        List<Checkpoint> checkpoints =
+                new ArrayList<>(postgresSaver.list(postgresConfig));
 
-        history.forEach(snapshot ->
-                System.out.println(snapshot)
-        );
+        assertThat(checkpoints).isNotEmpty();
 
-        System.out.println("\n========== END OF UPDATED HISTORY ==========");
+        int targetIndex = IntStream.range(0, checkpoints.size())
+                .filter(i -> targetNode.equals(checkpoints.get(i).nodeId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "Checkpoint not found: " + targetNode));
 
+        List<Checkpoint> prefix =
+                new ArrayList<>(checkpoints.subList(targetIndex, checkpoints.size()));
 
+        Collections.reverse(prefix);
+
+        for (Checkpoint checkpoint : prefix) {
+            memorySaver.put(memoryConfig, checkpoint);
+        }
     }
 }

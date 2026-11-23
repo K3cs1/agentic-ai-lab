@@ -1,8 +1,8 @@
-### 08-10
+### 08-11
 
-# LangGraph4j Campaign Graph Example with a persistent checkpoint saver
+# LangGraph4j Campaign Graph Example with isolated time travelling
 
-An example of time traveling using a persistent memory checkpoint saver.
+An example of isolated time traveling using a persistent memory checkpoint saver.
 
 [Campaign graph](target/campaign-graph.html)
 
