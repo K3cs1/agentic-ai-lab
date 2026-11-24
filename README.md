@@ -1,8 +1,8 @@
-### 08-12
+### 08-13
 
-# LangGraph4j Campaign Graph Example with human in the loop
+# LangGraph4j Campaign Graph Example with a subgraph for content generation.
 
-An example of human review.
+An example of using a subgraph for content generation.
 
 [Campaign graph](target/campaign-graph.html)
 

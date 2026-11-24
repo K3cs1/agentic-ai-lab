@@ -1,6 +1,7 @@
 package com.nitan.agenticai;
 
 import com.nitan.agenticai.config.CampaignConfig;
+import com.nitan.agenticai.config.ContentGenerationSubgraph;
 import com.nitan.agenticai.nodes.*;
 import com.nitan.agenticai.state.CampaignState;
 import org.bsc.langgraph4j.CompileConfig;
@@ -16,7 +17,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import javax.sql.DataSource;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.Executors;
 
 import static com.nitan.agenticai.util.Util.writeMermaidHtml;
 
@@ -54,6 +54,7 @@ class AgenticTest {
     @Autowired
     private DataSource dataSource;
 
+
     private static PostgresSaverV2 postgresSaver;
 
     private static RunnableConfig runnableConfig;
@@ -71,10 +72,6 @@ class AgenticTest {
                 .build();
 
         runnableConfig = RunnableConfig.builder()
-                .addParallelNodeExecutor(
-                        "artwork",
-                        Executors.newFixedThreadPool(3)
-                )
                 .build();
     }
 
@@ -144,9 +141,15 @@ class AgenticTest {
         // Generate HTML file
         writeMermaidHtml(graph);
 
+
+        RunnableConfig config =
+                ContentGenerationSubgraph.configure(
+                        runnableConfig
+                );
+
         Optional<CampaignState> result = graph.invoke(
                 GraphInput.args(initialState),
-                runnableConfig
+                config
         );
     }
 
